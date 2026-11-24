@@ -40,6 +40,7 @@ class TipperController {
     }
     @PostMapping
     public ResponseEntity<TipperDto> create(@Valid @RequestBody TipperDto tipperDto) {
+        log.info("create tipper {}", tipperDto);
         TipperDto created = tipperService.create(tipperDto);
         log.info("created tipper {}", created.getId());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()

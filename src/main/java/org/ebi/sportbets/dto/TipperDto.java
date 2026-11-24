@@ -44,12 +44,10 @@ public class TipperDto {
 
     @Size(max = 255)
     private String passwortHint;
-
-    @NotNull
-    private Boolean communityAdmin;
-
-    @NotNull
-    private Boolean competitionAdmin;
+    @Builder.Default
+    private Boolean communityAdmin=false;
+    @Builder.Default
+    private Boolean competitionAdmin=false;
 
     private Long defaultCommunityId;
 
