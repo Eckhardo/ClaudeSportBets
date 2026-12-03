@@ -27,10 +27,11 @@ src/main/java/pl/piomin/services/
 ├── controller/     # REST endpoints (@RestController, @Valid, @RequestMapping("/api/v1/..."))
 ├── service/        # Business logic (@Service, @Transactional)
 ├── repository/     # Data access (extends JpaRepository)
-├── model/          # JPA entities (@Entity)
+├── entity/          # JPA entities (@Entity)
 ├── dto/            # Request/Response records
 ├── config/         # @Configuration, @ConfigurationProperties
 └── exception/      # @RestControllerAdvice + custom exceptions
+└── enums/          # enums
 ```
 
 ## Key Patterns

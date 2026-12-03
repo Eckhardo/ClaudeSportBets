@@ -12,4 +12,11 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class TippModusTotoDto extends TippModusDto {
+    public String getDescription() {
+        return """
+                \
+                1 = Sieg der Heimmannschaft (erstgenannter Verein)\s
+                0 = Unentschieden\s
+                2 = Sieg der Gastmannschaft (zweitgenannter Verein)""";
+    }
 }

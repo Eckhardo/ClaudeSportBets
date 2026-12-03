@@ -35,10 +35,10 @@ class TippModusController {
         return ResponseEntity.ok(tippModi);
     }
 
-    @GetMapping("/types/{id}")
-    public List<TippModusDto> findTypes(@PathVariable Long id) {
+    @GetMapping("/types")
+    public List<TippModusDto> findTypes() {
         log.debug("TippModusController:findTypes::");
-        return tippModusService.findTipModusTypes(id);
+        return tippModusService.findTipModusTypes();
     }
 
     @GetMapping("/{id}")

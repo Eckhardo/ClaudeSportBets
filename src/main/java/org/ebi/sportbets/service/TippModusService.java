@@ -169,26 +169,26 @@ public class TippModusService {
     }
 
 
-    public List<TippModusDto> findTipModusTypes(Long communityId) {
+    public List<TippModusDto> findTipModusTypes() {
         TippModusDto point = TippModusPointDto.builder()
                 .name("")
                 .type(TippModusType.TIPPMODUS_POINT.getDisplayName())
                 .deadline(1)
-                .communityId(communityId)
+                .communityId(null)
                 .totalPoints(0)
                 .build();
         TippModusDto result = TippModusResultDto.builder()
                 .name("")
                 .type(TippModusType.TIPPMODUS_RESULT.getDisplayName())
                 .deadline(1)
-                .communityId(communityId)
+                .communityId(null)
                 .tendencyPoints(1)
                 .bonusPoints(1)
                 .build();
         TippModusDto toto = TippModusTotoDto.builder()
                 .name("")
                 .type(TippModusType.TIPPMODUS_TOTO.getDisplayName())
-                .communityId(communityId)
+                .communityId(null)
                 .build();
 
         return List.of(point, toto, result);
