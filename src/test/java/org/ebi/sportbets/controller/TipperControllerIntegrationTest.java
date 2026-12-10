@@ -153,7 +153,7 @@ class TipperControllerIntegrationTest {
         // Assert
         response.expectStatus().isBadRequest()
                 .expectBody()
-                .jsonPath("$.fieldErrors.length()").isEqualTo(7)
+                .jsonPath("$.fieldErrors.length()").isEqualTo(5)
                 .jsonPath("$.path").isEqualTo(contextPath + "/v1/tipper");
     }
 

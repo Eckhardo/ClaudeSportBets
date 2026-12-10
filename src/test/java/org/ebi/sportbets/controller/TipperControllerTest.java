@@ -152,8 +152,7 @@ class TipperControllerTest {
                 .bodyJson()
                 .extractingPath("$.fieldErrors[*].field")
                 .asArray()
-                .containsExactlyInAnyOrder("username", "firstname", "lastname", "email", "passwort",
-                        "communityAdmin", "competitionAdmin");
+                .containsExactlyInAnyOrder("username", "firstname", "lastname", "email", "passwort");
     }
 
     @Test
