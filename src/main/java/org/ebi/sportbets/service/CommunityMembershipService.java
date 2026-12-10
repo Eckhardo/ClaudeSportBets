@@ -27,6 +27,7 @@ public class CommunityMembershipService {
 
     // Both filters are optional; without any filter all memberships are returned
     public List<CommunityMembershipDto> find(Long communityId, Long tipperId) {
+        
         List<CommunityMembership> memberships;
         if (communityId != null && tipperId != null) {
             memberships = communityMembershipRepository.findByCommunityIdAndTipperId(communityId, tipperId)

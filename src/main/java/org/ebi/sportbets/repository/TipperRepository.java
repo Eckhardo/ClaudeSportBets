@@ -30,5 +30,5 @@ public interface TipperRepository extends JpaRepository<Tipper, Long> {
     List<Tipper> findByCommunityId(Long communityId);
 
     @Query("SELECT t FROM Tipper t WHERE t.id IN :ids")
-    List<Tipper> findBySpecificIds(@NotEmpty(message = "tipper list cannot be empty") List<Long> longs);
+    List<Tipper> findBySpecificIds(@NotEmpty(message = "tipper list cannot be empty") List<Long> ids);
 }

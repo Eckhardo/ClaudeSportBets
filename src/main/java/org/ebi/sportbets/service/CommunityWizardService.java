@@ -1,21 +1,41 @@
 package org.ebi.sportbets.service;
 
-import jakarta.persistence.EntityExistsException;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.ebi.sportbets.dto.CommunityWizardRecord;
 import org.ebi.sportbets.dto.CommunityWizardTippModusRecord;
 import org.ebi.sportbets.dto.CompetitionMembershipDto;
-import org.ebi.sportbets.entity.*;
+import org.ebi.sportbets.entity.Community;
+import org.ebi.sportbets.entity.CommunityMembership;
+import org.ebi.sportbets.entity.CommunityRole;
+import org.ebi.sportbets.entity.Competition;
+import org.ebi.sportbets.entity.CompetitionMembership;
+import org.ebi.sportbets.entity.Spieltag;
+import org.ebi.sportbets.entity.Tipper;
+import org.ebi.sportbets.entity.TipperRole;
+import org.ebi.sportbets.entity.TippConfig;
+import org.ebi.sportbets.entity.TippModus;
+import org.ebi.sportbets.entity.TippModusPoint;
+import org.ebi.sportbets.entity.TippModusResult;
+import org.ebi.sportbets.entity.TippModusToto;
 import org.ebi.sportbets.enums.TippModusType;
-import org.ebi.sportbets.repository.*;
+import org.ebi.sportbets.exception.BusinessRuleException;
+import org.ebi.sportbets.exception.DuplicateResourceException;
+import org.ebi.sportbets.exception.ResourceNotFoundException;
+import org.ebi.sportbets.repository.CommunityMembershipRepository;
+import org.ebi.sportbets.repository.CommunityRepository;
+import org.ebi.sportbets.repository.CompetitionMembershipRepository;
+import org.ebi.sportbets.repository.CompetitionRepository;
+import org.ebi.sportbets.repository.RoleRepository;
+import org.ebi.sportbets.repository.SpieltagRepository;
+import org.ebi.sportbets.repository.TipperRepository;
+import org.ebi.sportbets.repository.TippConfigRepository;
+import org.ebi.sportbets.repository.TippModusRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -32,18 +52,19 @@ public class CommunityWizardService {
     private final SpieltagRepository spieltagRepository;
     private final TippModusRepository modusRepo;
     private final TippConfigRepository configRepo;
+    private final RoleRepository roleRepository;
 
 
     @Transactional
     public CompetitionMembershipDto save(CommunityWizardRecord record) {
         log.debug("save CommunityWizardRecord {}", record);
         // retrieve existing objects
-        Tipper adminTipper = tipperRepository.findByUsername(record.tipperUserName()).orElseThrow(() -> new EntityNotFoundException("adminTipper not found"));
-        Competition savedComp = competitionRepository.findById(record.compId()).orElseThrow(() -> new EntityNotFoundException("Competition not found"));
-        Optional<Community> community = communityRepository.findByName(record.commName());
-        if (community.isPresent()) {
-            throw new EntityExistsException("Community already exist with given name:" + record.commName());
-
+        Tipper adminTipper = tipperRepository.findByUsername(record.tipperUserName())
+                .orElseThrow(() -> new ResourceNotFoundException("Tipper with username " + record.tipperUserName() + " not found"));
+        Competition savedComp = competitionRepository.findById(record.compId())
+                .orElseThrow(() -> new ResourceNotFoundException("Competition", record.compId()));
+        if (communityRepository.findByName(record.commName()).isPresent()) {
+            throw new DuplicateResourceException("Community already exists with name: " + record.commName());
         }
         // prepare new community
 log.info("save Community ");
@@ -51,14 +72,22 @@ log.info("save Community ");
                 .name(record.commName())
                 .description(record.commDescription())
                 .build());
-        CommunityRole role =CommunityRole.builder()
-                .name(savedComm.getName()).description(savedComm.getDescription())
+        // admin role of the new community, assigned to the admin tipper (both sides of every association set)
+        CommunityRole adminRole = CommunityRole.builder()
+                .name(savedComm.getName())
+                .description(savedComm.getDescription())
                 .community(savedComm)
                 .build();
+        savedComm.getRoles().add(adminRole);
+        TipperRole adminTipperRole = TipperRole.builder().tipper(adminTipper).role(adminRole).build();
+        adminRole.getTipperRoles().add(adminTipperRole);
+        adminTipper.getTipperRoles().add(adminTipperRole);
+        // persisting the role cascades to its TipperRole
+        roleRepository.save(adminRole);
+        log.info("save CommunityRole ");
+
         adminTipper.setDefaultCompetitionId(savedComp.getId());
         adminTipper.setDefaultCommunityId(savedComm.getId());
-        TipperRole communityAdmin = TipperRole.builder().tipper(adminTipper).role(role).build();
-
         tipperRepository.save(adminTipper);
         log.info("save AdminTipper ");
         // prepare community membership
@@ -108,16 +137,22 @@ log.info("save Community ");
     }
 
     private TippModus convertToEntity(CommunityWizardTippModusRecord record, Community community) {
-        TippModus entity;
-        if (record.type().equals(TippModusType.fromEnum(TippModusType.TIPPMODUS_TOTO))) {
-            entity = TippModusToto.builder().name(record.name()).deadline(record.deadline()).community(community).build();
-        } else if (record.type().equals(TippModusType.fromEnum(TippModusType.TIPPMODUS_POINT))) {
-            entity =  TippModusPoint.builder().name(record.name()).deadline(record.deadline()).community(community).totalPoints(record.totalPoints()).build();
-        } else if (record.type().equals(TippModusType.fromEnum(TippModusType.TIPPMODUS_RESULT))) {
-            entity =  TippModusResult.builder().name(record.name()).deadline(record.deadline()).community(community).tendencyPoints(record.tendencyPoints()).bonusPoints(record.bonusPoints()).build();
-        } else {
-            throw new RuntimeException("Unknown tippModus type " + record.type());
+        TippModusType type = TippModusType.fromString(record.type());
+        if (type == null) {
+            throw new BusinessRuleException("Unknown tippModus type " + record.type());
         }
+        TippModus entity = switch (type) {
+            case TIPPMODUS_TOTO -> TippModusToto.builder().build();
+            case TIPPMODUS_POINT -> TippModusPoint.builder().totalPoints(record.totalPoints()).build();
+            case TIPPMODUS_RESULT -> TippModusResult.builder()
+                    .tendencyPoints(record.tendencyPoints())
+                    .bonusPoints(record.bonusPoints())
+                    .build();
+        };
+        entity.setName(record.name());
+        entity.setType(type);
+        entity.setDeadline(record.deadline());
+        entity.setCommunity(community);
         return entity;
     }
 

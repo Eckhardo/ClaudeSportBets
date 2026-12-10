@@ -10,7 +10,9 @@ package org.ebi.sportbets.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import lombok.Builder;
 
+@Builder(toBuilder = true)
 public record CommunityWizardTippModusRecord(
         @NotNull(message = " name cannot be null")
         String name,
@@ -24,5 +26,5 @@ public record CommunityWizardTippModusRecord(
         Integer bonusPoints
 
 
-) {
-}
+)
+{ }

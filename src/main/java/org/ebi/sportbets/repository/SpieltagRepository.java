@@ -23,6 +23,6 @@ public interface SpieltagRepository extends JpaRepository<Spieltag, Long> {
     @Query("select sp from Spieltag sp join fetch  sp.competitionRound cr" +
             " join fetch cr.competition c"
             + " where  c.id=:id order by sp.spieltagNumber")
-    List<Spieltag> findAllByCompId(@NotNull(message = "comp id must not be null") Long aLong);
+    List<Spieltag> findAllByCompId(@NotNull(message = "comp id must not be null") Long id);
 }
 
