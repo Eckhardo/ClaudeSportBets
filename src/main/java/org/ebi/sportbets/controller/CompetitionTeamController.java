@@ -50,6 +50,7 @@ public class CompetitionTeamController {
 
         log.info(" add compTeams {}", registeredCompTeams.size());
         log.info("delete compTeams {}", unregisteredCompTeams.size());
+        competitionTeamService.persist(registeredCompTeams,unregisteredCompTeams);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(null);
     }
@@ -58,14 +59,14 @@ public class CompetitionTeamController {
     public ResponseEntity<CompetitionTeamDto> update(@PathVariable Long id,
                                                      @Valid @RequestBody CompetitionTeamDto membershipDto) {
         CompetitionTeamDto updated = competitionTeamService.update(id, membershipDto);
-        log.info("updated competition membership {}", updated.getId());
+        log.info("updated compTeam {}", updated.getId());
         return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         competitionTeamService.delete(id);
-        log.info("deleted competition membership {}", id);
+        log.info("deleted compTeam {}", id);
         return ResponseEntity.noContent().build();
     }
 }

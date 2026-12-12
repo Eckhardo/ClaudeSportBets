@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -26,6 +27,48 @@ public class CompetitionTeamService {
     private final CompetitionTeamRepository competitionTeamRepository;
     private final TeamRepository teamRepository;
     private final CompetitionRepository competitionRepository;
+
+    public List<List<CompetitionTeamDto>> findAllRegisteredAndNonRegisteredTeams(Long compId) {
+        Competition competition = findCompetition(compId);
+        final boolean hasClubs = competition.getCompetitionFamily().isHasClubs();
+        List<List<CompetitionTeamDto>> result = new ArrayList<>();
+        List<CompetitionTeamDto> registeredCompTeams = competitionTeamRepository.findByCompetitionId(compId).stream().map(this::toDto).toList();
+        log.info("Competition teams list found: {}", registeredCompTeams.size());
+        result.add(registeredCompTeams);
+        List<Team> unregisteredTeams = competitionTeamRepository.findUnregisteredTeams(compId, hasClubs);
+
+        List<CompetitionTeamDto> unregDtos = unregisteredTeams.stream().map(team -> new CompetitionTeam(competition, team)).map(this::toDto).toList();
+        log.info("Unregstered Competition teams list found: {}", unregDtos.size());
+        result.add(unregDtos);
+        return result;
+    }
+
+    @Transactional
+    public void persist(List<CompetitionTeamDto> registeredCompTeams, List<CompetitionTeamDto> unregisteredCompTeams) {
+
+        log.info(" add compTeams {}", registeredCompTeams.size());
+        List<Long> addedTeamIds = new ArrayList<>();
+        for (CompetitionTeamDto toBeAdded : registeredCompTeams) {
+
+            if (toBeAdded.getId()==null) {
+            CompetitionTeamDto added=   create(toBeAdded);
+                addedTeamIds.add(added.getTeamId());
+            }
+
+            addedTeamIds.add(toBeAdded.getTeamId());
+        }
+        log.info(" delete compTeams {}", unregisteredCompTeams.size());
+        for (CompetitionTeamDto tobeDeleted : unregisteredCompTeams) {
+            final Optional<CompetitionTeam> candidate = getCompetitionTeam(tobeDeleted);
+            if (candidate.isEmpty() || addedTeamIds.contains(tobeDeleted.getTeamId())) {
+                log.info(" do not consider team {}",tobeDeleted.getTeamAcronym());
+                continue;
+            }
+            log.info(" remove compTeams {}", tobeDeleted.getTeamAcronym());
+          deleteById(tobeDeleted.getId());
+        }
+    }
+
 
     // Both filters are optional; without any filter all memberships are returned
     public List<CompetitionTeamDto> find(Long teamId, Long competitionId) {
@@ -52,9 +95,9 @@ public class CompetitionTeamService {
     }
 
     @Transactional
-    public CompetitionTeamDto create(CompetitionTeamDto membershipDto) {
-        Team team = findTeam(membershipDto.getTeamId());
-        Competition competition = findCompetition(membershipDto.getCompetitionId());
+    public CompetitionTeamDto create(CompetitionTeamDto competitionTeamDto) {
+        Team team = findTeam(competitionTeamDto.getTeamId());
+        Competition competition = findCompetition(competitionTeamDto.getCompetitionId());
         ensureNotMember(team.getId(), competition.getId(), null);
         // id and createdOn from the request are ignored; both are generated on insert
         CompetitionTeam competitionTeam = CompetitionTeam.builder()
@@ -81,12 +124,18 @@ public class CompetitionTeamService {
 
     @Transactional
     public void delete(Long id) {
-        CompetitionTeam membership = competitionTeamRepository.findById(id)
+        CompetitionTeam competitionTeam = competitionTeamRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("CompetitionTeam", id));
         // The TippConfigs of this membership are removed via JPA cascade
-        competitionTeamRepository.delete(membership);
+        competitionTeamRepository.delete(competitionTeam);
     }
-
+    @Transactional
+    public void deleteById(Long id) {
+        // Idempotent check: If it is already gone, do nothing
+        if (competitionTeamRepository.existsById(id)) {
+            competitionTeamRepository.deleteById(id);
+        }
+    }
     private Team findTeam(Long teamId) {
         return teamRepository.findById(teamId)
                 .orElseThrow(() -> new ResourceNotFoundException("Team", teamId));
@@ -97,6 +146,9 @@ public class CompetitionTeamService {
                 .orElseThrow(() -> new ResourceNotFoundException("Competition", competitionId));
     }
 
+    private Optional<CompetitionTeam> getCompetitionTeam(CompetitionTeamDto dto) {
+        return  competitionTeamRepository.findByTeamIdAndCompetitionId(dto.getTeamId(),dto.getCompetitionId());
+    }
     // A Community may take part in a Competition only once; ownId excludes the membership being updated
     private void ensureNotMember(Long teamId, Long competitionId, Long ownId) {
         competitionTeamRepository.findByTeamIdAndCompetitionId(teamId, competitionId)
@@ -117,21 +169,6 @@ public class CompetitionTeamService {
                 .competitionId(competitionTeam.getCompetition().getId())
                 .createdOn(competitionTeam.getCreatedOn())
                 .build();
-    }
-
-    public List<List<CompetitionTeamDto>> findAllRegisteredAndNonRegisteredTeams(Long compId) {
-        Competition competition = findCompetition(compId);
-        final boolean hasClubs = competition.getCompetitionFamily().isHasClubs();
-        List<List<CompetitionTeamDto>> result = new ArrayList<>();
-        List<CompetitionTeamDto> registeredCompTeams = competitionTeamRepository.findByCompetitionId(compId).stream().map(this::toDto).toList();
-        log.info("Competition teams list found: {}", registeredCompTeams.size());
-        result.add(registeredCompTeams);
-        List<Team> unregisteredTeams = competitionTeamRepository.findUnregisteredTeams(compId, hasClubs);
-
-        List<CompetitionTeamDto> unregDtos = unregisteredTeams.stream().map(team -> new CompetitionTeam(competition, team)).map(this::toDto).toList();
-        log.info("Unregstered Competition teams list found: {}", unregDtos.size());
-        result.add(unregDtos);
-        return result;
     }
 
 }
