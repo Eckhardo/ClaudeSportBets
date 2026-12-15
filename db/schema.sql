@@ -329,6 +329,7 @@ CREATE TABLE `tipp` (
                         PRIMARY KEY (`id`),
                         KEY `FK_TIPP_TO_COMP_MEMB` (`fk_comm_memb_id`),
                         KEY `FK_TIPP_TO_GAME` (`fk_spiel_id`),
+                        KEY `IDX_TIPP_TO_TIPP_MODUS` (`fk_tipp_modus_id`),
                         CONSTRAINT `FK_TIPP_TO_COMP_MEMB` FOREIGN KEY (`fk_comm_memb_id`) REFERENCES `community_membership` (`id`),
                         CONSTRAINT `FK_TIPP_TO_GAME` FOREIGN KEY (`fk_spiel_id`) REFERENCES `spiel` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=190 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -350,6 +351,7 @@ CREATE TABLE `tipp_config` (
                                PRIMARY KEY (`id`),
                                KEY `FK_TIPP_CONFIG_TO_MATCHDAY` (`fk_comp_memb`),
                                KEY `FK_TIPP_CONFIG_TO_COMP_MEMB` (`fk_matchday`),
+                               KEY `IDX_TIPP_CONFIG_TO_TIPP_MODUS` (`fk_tipp_modus`),
                                CONSTRAINT `FK_TIPP_CONFIG_TO_COMP_MEMB` FOREIGN KEY (`fk_matchday`) REFERENCES `spieltag` (`id`),
                                CONSTRAINT `FK_TIPP_CONFIG_TO_MATCHDAY` FOREIGN KEY (`fk_comp_memb`) REFERENCES `competition_membership` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=168 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
