@@ -19,7 +19,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/v1/config")
+@RequestMapping("/v1/tippConfig")
 public class TippConfigController {
 
     private final TippConfigService tippConfigService;

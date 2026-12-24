@@ -13,6 +13,9 @@ import org.ebi.sportbets.repository.CommunityMembershipRepository;
 import org.ebi.sportbets.repository.SpielRepository;
 import org.ebi.sportbets.repository.TippModusRepository;
 import org.ebi.sportbets.repository.TippRepository;
+import org.ebi.sportbets.rowObject.EmptyTippRow;
+import org.ebi.sportbets.rowObject.TippRow;
+import org.ebi.sportbets.rowObject.TippsRow;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +33,17 @@ public class TippService {
     private final SpielRepository spielRepository;
     private final TippModusRepository tippModusRepository;
 
+    public List<TippRow> findTippRowsForTipper(Long spieltagId, Long commMembId) {
+        return tippRepository.findTippRowsForTipper(spieltagId, commMembId);
+    }
+
+    public List<TippsRow> findTippsRowsForCommunity(Long spieltagId, Long commId) {
+        return tippRepository.findTippsRowsForCommunity(spieltagId, commId);
+    }
+
+    public List<EmptyTippRow> findEmptyTippRowsForTipper(Long spieltagId) {
+        return tippRepository.findEmptyTippRowsForTipper(spieltagId);
+    }
     // Both filters are optional; null means "do not filter by this"
     public List<TippDto> find(Long communityMembershipId, Long spielId) {
         List<Tipp> tipps;
