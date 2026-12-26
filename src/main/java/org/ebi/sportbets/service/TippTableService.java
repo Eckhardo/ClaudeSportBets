@@ -25,7 +25,7 @@ public class TippTableService {
     private final TipperRepository tipperRepo;
 
     public List<SumWinPointsSummaryRow> retrieveTippTable(TippVO tippVO) {
-        log.debug("retrieveTippTable TippVO:: {}", tippVO);
+        log.info("retrieveTippTable TippVO:: {}", tippVO);
 
         assert tippVO != null;
         assert tippVO.commId() != null;
@@ -42,14 +42,14 @@ public class TippTableService {
 
         fillTippTable(tippVO, result);
         result.sort(Comparator.comparing(SumWinPointsSummaryRow::sumWinPoints).reversed());
-        log.debug(" postFill size:: {}", result.size());
+        log.info(" postFill size:: {}", result.size());
         log.debug("");
         return result;
     }
 
 
     private List<SumWinPointsSummaryRow> fillTippTableForMatchdayOne(Long commId, Integer startSpieltag, Integer stopSpieltag) {
-        log.debug("fillTippTableForMatchdayOne:");
+        log.info("fillTippTableForMatchdayOne:");
         List<SumWinPointsSummaryRow> tippTableRows = new ArrayList<>();
         List<SumWinPointsRow> sumWinPointsRows = tippRepo.findSumWinPointsRowsForMatchdays(startSpieltag, stopSpieltag, commId);
 
@@ -76,13 +76,14 @@ public class TippTableService {
                     } else if (winPointsNow == winPointsLatest) {
                         ++samePosition;
                     }
-                    log.debug("winPointsLatest {} winPointsNow {}", winPointsLatest, winPointsNow);
+                    log.info("winPointsLatest {} winPointsNow {}", winPointsLatest, winPointsNow);
                     SumWinPointsSummaryRow summaryRow = new SumWinPointsSummaryRow(sumRow.username(), winPointsNow, position, 1,winPointsNow - winPointsFirst,winPointsNow - winPointsLatest);
                     tippTableRows.add(summaryRow);
                     winPointsLatest = winPointsNow;
                 }
                 firstRow = false;
                 usernames.add(sumRow.username());
+                return tippTableRows;
             }
         }
 
@@ -90,9 +91,13 @@ public class TippTableService {
         for (Tipper tipper : tippers) {
             String username = tipper.getUsername();
             if (!usernames.contains(username)) {
-                tippTableRows.add(new SumWinPointsSummaryRow(username, 0, tippers.size(), 1,0,0));
+                tippTableRows.add(new SumWinPointsSummaryRow(username, 0, 1, 1,0,0));
                 usernames.add(username);
+
             }
+        }
+        for (SumWinPointsSummaryRow sumWinPointsRow : tippTableRows) {
+            log.info("sumWinPointsRows: {}", sumWinPointsRow);
         }
         return tippTableRows;
     }
@@ -100,7 +105,7 @@ public class TippTableService {
     private void fillTippTable(TippVO tippVO, List<SumWinPointsSummaryRow> sumRows) {
         // fill result rows with data from matchday now (just one field)
         List<SumWinPointsRow> latest = tippRepo.findSumWinPointsRowsForMatchdays(tippVO.startSpieltag(), tippVO.stopSpieltag(), tippVO.commId());
-        log.debug("sumWinPoints size : {}", latest.size());
+        log.info("sumWinPoints size : {}", latest.size());
         latest.sort(Comparator.comparing(SumWinPointsRow::username));
         Iterator<SumWinPointsRow> nowIterator = latest.iterator();
         sumRows.sort(Comparator.comparing(SumWinPointsSummaryRow::username));
@@ -159,7 +164,7 @@ public class TippTableService {
 
 
     private List<SumWinPointsSummaryRow> preFillTippTable(TippVO tippVO, List<String> usernames) {
-        log.debug("preFillTippTable tippVO:: {}", tippVO);
+        log.info("preFillTippTable tippVO:: {}", tippVO);
         List<SumWinPointsSummaryRow> tippTableRows = new ArrayList<>();
         List<SumWinPointsRow> latestMinusOne = tippRepo.findSumWinPointsRowsForMatchdays(tippVO.startSpieltag(), tippVO.stopSpieltag() - 1, tippVO.commId());
         latestMinusOne.sort(Comparator.comparing(SumWinPointsRow::sumWinPoints).reversed());
