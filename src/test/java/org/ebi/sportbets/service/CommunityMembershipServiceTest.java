@@ -10,6 +10,7 @@ import org.ebi.sportbets.exception.DuplicateResourceException;
 import org.ebi.sportbets.exception.ResourceNotFoundException;
 import org.ebi.sportbets.repository.CommunityMembershipRepository;
 import org.ebi.sportbets.repository.CommunityRepository;
+import org.ebi.sportbets.repository.TippRepository;
 import org.ebi.sportbets.repository.TipperRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,6 +41,9 @@ class CommunityMembershipServiceTest {
 
     @Mock
     private TipperRepository tipperRepository;
+
+    @Mock
+    private TippRepository tippRepository;
 
     @InjectMocks
     private CommunityMembershipService communityMembershipService;
@@ -239,8 +243,8 @@ class CommunityMembershipServiceTest {
     void should_throwBusinessRule_when_movingMembershipWithTippsToOtherCommunity() {
         // Arrange
         CommunityMembership membership = membership();
-        membership.getTipps().add(Tipp.builder().id(11L).build());
         given(communityMembershipRepository.findById(7L)).willReturn(Optional.of(membership));
+        given(tippRepository.existsByCommunityMembershipId(7L)).willReturn(true);
         given(communityRepository.findById(6L)).willReturn(Optional.of(Community.builder().id(6L).build()));
         given(tipperRepository.findById(3L)).willReturn(Optional.of(membership.getTipper()));
         CommunityMembershipDto request = CommunityMembershipDto.builder().communityId(6L).tipperId(3L).build();

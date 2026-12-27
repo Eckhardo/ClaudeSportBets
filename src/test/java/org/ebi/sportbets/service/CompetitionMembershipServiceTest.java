@@ -11,6 +11,7 @@ import org.ebi.sportbets.exception.ResourceNotFoundException;
 import org.ebi.sportbets.repository.CommunityRepository;
 import org.ebi.sportbets.repository.CompetitionMembershipRepository;
 import org.ebi.sportbets.repository.CompetitionRepository;
+import org.ebi.sportbets.repository.TippConfigRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -40,6 +41,9 @@ class CompetitionMembershipServiceTest {
 
     @Mock
     private CompetitionRepository competitionRepository;
+
+    @Mock
+    private TippConfigRepository tippConfigRepository;
 
     @InjectMocks
     private CompetitionMembershipService competitionMembershipService;
@@ -221,8 +225,8 @@ class CompetitionMembershipServiceTest {
     void should_throwBusinessRule_when_movingMembershipWithTippConfigsToOtherCompetition() {
         // Arrange
         CompetitionMembership membership = membership();
-        membership.getTippConfigs().add(TippConfig.builder().id(12L).build());
         given(competitionMembershipRepository.findById(7L)).willReturn(Optional.of(membership));
+        given(tippConfigRepository.existsByCompetitionMembershipId(7L)).willReturn(true);
         given(communityRepository.findById(2L)).willReturn(Optional.of(membership.getCommunity()));
         given(competitionRepository.findById(9L)).willReturn(Optional.of(Competition.builder().id(9L).build()));
         CompetitionMembershipDto request = CompetitionMembershipDto.builder().communityId(2L).competitionId(9L).build();
@@ -239,8 +243,8 @@ class CompetitionMembershipServiceTest {
     void should_throwBusinessRule_when_movingMembershipWithTippConfigsToOtherCommunity() {
         // Arrange
         CompetitionMembership membership = membership();
-        membership.getTippConfigs().add(TippConfig.builder().id(12L).build());
         given(competitionMembershipRepository.findById(7L)).willReturn(Optional.of(membership));
+        given(tippConfigRepository.existsByCompetitionMembershipId(7L)).willReturn(true);
         given(communityRepository.findById(6L)).willReturn(Optional.of(Community.builder().id(6L).build()));
         given(competitionRepository.findById(4L)).willReturn(Optional.of(membership.getCompetition()));
         CompetitionMembershipDto request = CompetitionMembershipDto.builder().communityId(6L).competitionId(4L).build();

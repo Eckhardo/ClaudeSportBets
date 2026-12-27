@@ -11,6 +11,7 @@ import org.ebi.sportbets.exception.ResourceNotFoundException;
 import org.ebi.sportbets.repository.CommunityRepository;
 import org.ebi.sportbets.repository.CompetitionMembershipRepository;
 import org.ebi.sportbets.repository.CompetitionRepository;
+import org.ebi.sportbets.repository.TippConfigRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ public class CompetitionMembershipService {
     private final CompetitionMembershipRepository competitionMembershipRepository;
     private final CommunityRepository communityRepository;
     private final CompetitionRepository competitionRepository;
+    private final TippConfigRepository tippConfigRepository;
 
     // Both filters are optional; without any filter all memberships are returned
     public List<CompetitionMembershipDto> find(Long communityId, Long competitionId) {
@@ -72,7 +74,7 @@ public class CompetitionMembershipService {
         // so they cannot move to another one
         boolean moved = !community.getId().equals(membership.getCommunity().getId())
                 || !competition.getId().equals(membership.getCompetition().getId());
-        if (moved && !membership.getTippConfigs().isEmpty()) {
+        if (moved && tippConfigRepository.existsByCompetitionMembershipId(id)) {
             throw new BusinessRuleException("CompetitionMembership " + id
                     + " has TippConfigs and cannot be moved to another Community or Competition");
         }

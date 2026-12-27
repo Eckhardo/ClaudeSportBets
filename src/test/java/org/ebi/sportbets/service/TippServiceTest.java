@@ -23,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -338,8 +339,8 @@ class TippServiceTest {
     @Test
     void should_createTipp_when_saveAllWithNewTipp() {
         // Arrange
-        givenReferencesExist();
-        given(tippRepository.findByCommunityMembershipIdAndSpielIdAndTippModusId(2L, 11L, 3L)).willReturn(Optional.empty());
+        givenBatchReferencesExist();
+        givenBatchTippsByKey();
         given(tippRepository.save(any(Tipp.class))).willAnswer(invocation -> {
             Tipp toSave = invocation.getArgument(0);
             toSave.setId(20L);
@@ -361,10 +362,8 @@ class TippServiceTest {
         // Arrange
         Tipp existing = tipp(20L);
         existing.setHeimTipp(0);
-        given(tippRepository.findByCommunityMembershipIdAndSpielIdAndTippModusId(2L, 11L, 3L))
-                .willReturn(Optional.of(existing));
-        given(tippRepository.findById(20L)).willReturn(Optional.of(existing));
-        givenReferencesExist();
+        givenBatchReferencesExist();
+        givenBatchTippsByKey(existing);
         TippDto request = requestBuilder().id(null).build();
 
         // Act
@@ -381,10 +380,9 @@ class TippServiceTest {
     void should_updateTippById_when_saveAllWithId() {
         // Arrange
         Tipp existing = tipp(20L);
-        given(tippRepository.findById(20L)).willReturn(Optional.of(existing));
-        givenReferencesExist();
-        given(tippRepository.findByCommunityMembershipIdAndSpielIdAndTippModusId(2L, 11L, 3L))
-                .willReturn(Optional.of(existing));
+        givenBatchReferencesExist();
+        given(tippRepository.findAllById(Set.of(20L))).willReturn(List.of(existing));
+        givenBatchTippsByKey(existing);
         TippDto request = requestBuilder().id(20L).gastTipp(4).build();
 
         // Act
@@ -399,7 +397,7 @@ class TippServiceTest {
     @Test
     void should_throwResourceNotFound_when_saveAllWithUnknownId() {
         // Arrange
-        given(tippRepository.findById(42L)).willReturn(Optional.empty());
+        given(tippRepository.findAllById(Set.of(42L))).willReturn(List.of());
         TippDto request = requestBuilder().id(42L).build();
 
         // Act
@@ -425,6 +423,17 @@ class TippServiceTest {
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("Request contains more than one Tipp of CommunityMembership 2 for Spiel 11 and TippModus 3");
         then(tippRepository).shouldHaveNoInteractions();
+    }
+
+    private void givenBatchReferencesExist() {
+        given(communityMembershipRepository.findAllById(Set.of(2L))).willReturn(List.of(membership));
+        given(spielRepository.findAllById(Set.of(11L))).willReturn(List.of(spiel));
+        given(tippModusRepository.findAllById(Set.of(3L))).willReturn(List.of(tippModus));
+    }
+
+    private void givenBatchTippsByKey(Tipp... tipps) {
+        given(tippRepository.findByCommunityMembershipIdInAndSpielIdIn(Set.of(2L), Set.of(11L)))
+                .willReturn(List.of(tipps));
     }
 
     private Tipp tipp(Long id) {

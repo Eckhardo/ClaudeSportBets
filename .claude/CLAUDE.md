@@ -48,6 +48,15 @@ All handled in `GlobalExceptionHandler`, returning `ErrorResponse` JSON:
 - MySQL, database `bulitipper2`.
 
 
+## JPA & Query Standards
+- No FetchType.EAGER on @OneToMany or @ManyToMany
+- All @OneToMany relationships must use @EntityGraph at query level
+- No child collection access inside loops — always fetch upfront
+- Every foreign key column must have an index
+- Any WHERE clause column on a table >1000 rows needs an index
+
+
+
 ## Commands
 - Run: `./mvnw spring-boot:run`
 - Test: `./mvnw test`

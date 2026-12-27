@@ -1,3 +1,5 @@
+# /find-n-plus-one
+
 ---
 description: Scan services and repositories for N+1 query risks
 ---

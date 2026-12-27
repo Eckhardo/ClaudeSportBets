@@ -40,18 +40,20 @@ public interface TippConfigRepository extends JpaRepository<TippConfig, Long> {
 
 
     @Query("select tc from TippConfig tc"
-            + " join  tc.competitionMembership cm join tc.tippModus join tc.spieltag"
+            + " join  tc.competitionMembership cm join tc.spieltag"
             + " where tc.competitionMembership.id=:compMembId"
             + " and tc.spieltag.id=:spieltagId")
     Optional<TippConfig> findByMatchdayAndCompMemb(Long spieltagId,Long compMembId);
 
     @Query("select tc from TippConfig tc"
-            + " join  tc.competitionMembership cm join tc.tippModus join tc.spieltag"
+            + " join  tc.competitionMembership cm join tc.spieltag"
             + " where tc.competitionMembership.id=:compMembId and tc.tippModus.id= :tippModusId"
             + " and tc.spieltag.id=:spieltagId")
     Optional<TippConfig> findByParents(Long compMembId, Long tippModusId, Long spieltagId);
 
     List<TippConfig> findByCompetitionMembershipId(Long competitionMembershipId);
+
+    boolean existsByCompetitionMembershipId(Long competitionMembershipId);
 
     Optional<TippConfig> findByCompetitionMembershipIdAndSpieltagId(Long competitionMembershipId, Long spieltagId);
 }

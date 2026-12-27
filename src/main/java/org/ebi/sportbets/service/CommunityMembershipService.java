@@ -10,6 +10,7 @@ import org.ebi.sportbets.exception.DuplicateResourceException;
 import org.ebi.sportbets.exception.ResourceNotFoundException;
 import org.ebi.sportbets.repository.CommunityMembershipRepository;
 import org.ebi.sportbets.repository.CommunityRepository;
+import org.ebi.sportbets.repository.TippRepository;
 import org.ebi.sportbets.repository.TipperRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ public class CommunityMembershipService {
     private final CommunityMembershipRepository communityMembershipRepository;
     private final CommunityRepository communityRepository;
     private final TipperRepository tipperRepository;
+    private final TippRepository tippRepository;
 
     // Both filters are optional; without any filter all memberships are returned
     public List<CommunityMembershipDto> find(Long communityId, Long tipperId) {
@@ -70,7 +72,7 @@ public class CommunityMembershipService {
         Community community = findCommunity(membershipDto.getCommunityId());
         Tipper tipper = findTipper(membershipDto.getTipperId());
         // The Tipps reference TippModi of the current community, so they cannot move to another one
-        if (!community.getId().equals(membership.getCommunity().getId()) && !membership.getTipps().isEmpty()) {
+        if (!community.getId().equals(membership.getCommunity().getId()) && tippRepository.existsByCommunityMembershipId(id)) {
             throw new BusinessRuleException("CommunityMembership " + id
                     + " has Tipps and cannot be moved to another Community");
         }

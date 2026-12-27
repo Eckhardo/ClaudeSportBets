@@ -1,5 +1,6 @@
 package org.ebi.sportbets.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.ebi.sportbets.rowObject.SumWinPointsSummaryRow;
@@ -19,7 +20,7 @@ import java.util.List;
 class TippTableController {
     private final TippTableService tippTableService;
     @GetMapping()
-    public List<SumWinPointsSummaryRow> retrieveTippTable(@ModelAttribute TippVO tippVO){
+    public List<SumWinPointsSummaryRow> retrieveTippTable(@Valid @ModelAttribute TippVO tippVO){
         log.debug(":retrieveTippTable tippVO::{}", tippVO);
         return tippTableService.retrieveTippTable(tippVO);
     }
